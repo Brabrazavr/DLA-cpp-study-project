@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DLA Laboratory</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/chart.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">∴</span><span>DLA Laboratory</span></div>
+    <span id="server-state" class="server-state"><i></i><span>Подключение</span></span>
+  </header>
+  <div class="layout">
+    <aside class="library" aria-label="Библиотека экспериментов">
+      <h2>Эксперименты</h2>
+      <div class="library-actions">
+        <button id="new" class="primary" type="button">＋ Новый</button>
+        <button id="import" type="button">Открыть файл</button>
+        <input id="file" type="file" accept=".dla" hidden>
+      </div>
+      <nav id="projects" aria-label="Список экспериментов"></nav>
+    </aside>
+    <main>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section id="welcome" class="welcome">
+        <h1>Выберите эксперимент</h1>
+        <p>Создайте новый эксперимент, откройте файл <code>.dla</code> или выберите сохранённый результат в списке.</p>
+      </section>
+      <div id="workspace" hidden>
+        <header class="experiment-top">
+          <div>
+            <p id="experiment-location" class="location"></p>
+            <h1 id="experiment-title"></h1>
+          </div>
+          <div class="experiment-actions">
+            <button id="copy" type="button" hidden>Создать копию</button>
+            <button id="save-config" type="button">Сохранить параметры</button>
+            <button id="run" class="primary" type="submit" form="parameters">Запустить</button>
+          </div>
+        </header>
+        <div class="workbench">
+          <section class="panel configuration" aria-labelledby="config-title">
+            <div class="panel-heading"><h2 id="config-title">Параметры</h2><span id="config-state" class="quiet"></span></div>
+            <form id="parameters"></form>
+          </section>
+          <section class="panel results" aria-labelledby="results-title">
+            <div class="panel-heading">
+              <h2 id="results-title">Результаты</h2>
+              <label id="run-selector" class="run-selector" hidden>Запуск <select id="runs"></select></label>
+            </div>
+            <div id="run-empty" class="empty">Запусков пока нет.</div>
+            <div id="run-result" hidden>
+              <dl class="metrics" id="metrics"></dl>
+              <details id="extended-metrics" hidden>
+                <summary>Дополнительные метрики</summary>
+                <dl class="metrics" id="measured"></dl>
+              </details>
+              <div class="artifacts" id="artifacts"></div>
+              <iframe id="preview" title="Воспроизведение роста кластера" sandbox="allow-scripts allow-downloads"></iframe>
+            </div>
+            <details id="process" hidden>
+              <summary>Журнал процесса</summary>
+              <pre id="process-log"></pre>
+            </details>
+          </section>
+        </div>
+        <section id="series-panel" class="panel series" aria-labelledby="series-title" hidden>
+          <div class="panel-heading">
+            <h2 id="series-title">Серия экспериментов</h2>
+            <label id="series-selector" class="run-selector" hidden>Серия <select id="series-list"></select></label>
+          </div>
+          <form id="series-form">
+            <div id="series-sweeps">
+            <fieldset id="series-sweep" class="sweep">
+            <label>Изменяемый параметр <select id="series-parameter" data-sweep="parameter" required></select></label>
+            <label>Способ задания <select id="series-spacing" data-sweep="spacing">
+              <option value="list">Список</option>
+              <option value="linspace">Linspace</option>
+              <option value="logspace">Logspace</option>
+            </select></label>
+            <label id="series-list-fields" data-sweep="list">Значения через <code>;</code> <input id="series-values" data-sweep="values" placeholder="0.2; 0.5; 1" required></label>
+            <fieldset id="series-range" data-sweep="range" hidden disabled aria-label="Диапазон значений">
+              <label>Начальное <input id="series-start" data-sweep="start" type="number" step="any" required></label>
+              <label>Конечное <input id="series-end" data-sweep="end" type="number" step="any" required></label>
+              <label>Точек с границами <input id="series-count" data-sweep="count" type="number" min="2" max="100" value="5" required></label>
+            </fieldset>
+            <button type="button" data-sweep="remove" hidden>Убрать параметр</button>
+            <small id="series-hint" data-sweep="hint"></small>
+            </fieldset>
+            </div>
+            <button type="button" id="add-series-parameter">Добавить параметр</button>
+            <label>Повторов на комбинацию <input id="series-repeats" type="number" min="1" max="10" value="1" required></label>
+            <button type="submit" id="start-series" class="primary">Запустить серию</button>
+          </form>
+          <div id="series-result" hidden>
+            <div class="series-heading">
+              <p id="series-description"></p>
+              <label>Метрика <select id="series-metric"></select></label>
+              <label id="series-axis-label" hidden>Ось X <select id="series-axis"></select></label>
+              <div id="series-filters" class="series-filters" hidden></div>
+              <a id="series-download">Скачать CSV</a>
+              <button type="button" id="series-png" disabled>Скачать PNG</button>
+            </div>
+            <canvas id="series-chart" aria-label="График среднего значения метрики по повторам"></canvas>
+            <p id="series-legend" class="quiet series-legend" hidden>Линия показывает средние, светлые точки — отдельные запуски.</p>
+            <p id="series-empty" class="empty" hidden>Пока нет значений этой метрики.</p>
+            <div class="series-table">
+              <table>
+                <thead><tr id="series-columns"></tr></thead>
+                <tbody id="series-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="name-dialog">
+    <form id="name-form">
+      <h2 id="dialog-title">Новый эксперимент</h2>
+      <label for="name">Имя папки</label>
+      <input id="name" name="name" maxlength="80" required autofocus>
+      <p class="notice error dialog-error" id="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel" type="button">Отмена</button>
+        <button class="primary" id="confirm" type="submit">Создать</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

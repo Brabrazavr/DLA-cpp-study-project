@@ -1,0 +1,15 @@
+/build/
+/build-*/
+/results/
+/dla
+/dla.exe
+/dla_tests
+/dla_tests.exe
+/dla_test_output/
+/.vs/
+/CMakeUserPresets.json
+__pycache__/
+*.py[cod]
+*.log
+*.o
+*.obj

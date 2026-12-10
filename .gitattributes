@@ -1,0 +1,5 @@
+* text=auto
+*.csv text eol=lf
+*.dla text eol=lf
+*.cmd text eol=crlf
+docs/ORIGINAL_PROMPT.md -text
